@@ -60,7 +60,7 @@
     </div>
 
     <script>
-        // החלף את הכתובת למטה בקישור שקיבלת מגוגל אפס סקריפט!
+        // הכתובת האישית שלך מ-Google Apps Script מוטמעת כאן
         const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycby29-cUZea51c9KL3KNqLeP42dGktslmQ-TjJ5xAtghPL40tYenVJMA9W0W4Kd4RGp1/exec';
 
         const form = document.getElementById('stockForm');
@@ -89,36 +89,27 @@
             resultArea.classList.add('hidden');
 
             try {
-                // שליחת הבקשה לשרת הגוגל
-                // שימוש ב-text/plain כדי להימנע מבעיות CORS מול Google Apps Script
+                // שליחה נקייה אחת לשרת
                 const response = await fetch(GOOGLE_SCRIPT_URL, {
                     method: 'POST',
-                    mode: 'no-cors', // במצב no-cors לא ניתן לקרוא את התגובה ישירות, אבל אם השרת הוגדר נכון הוא ירוץ
                     headers: {
                         'Content-Type': 'text/plain;charset=utf-8'
                     },
                     body: JSON.stringify(data)
                 });
-
-                // הערה: כיוון ש-GAS לעיתים בעייתי עם fetch מודרני ו-CORS,
-                // הדרך הטובה ביותר היא לחכות כמה שניות או להשתמש בשיטה של redirect.
-                // כאן נניח שהשרת מחזיר JSON תקין:
                 
-                const resData = await fetch(GOOGLE_SCRIPT_URL, {
-                    method: 'POST',
-                    body: JSON.stringify(data)
-                }).then(res => res.json());
+                const resData = await response.json();
 
                 if (resData.status === "success") {
                     sheetLink.href = resData.sheetUrl;
                     resultArea.classList.remove('hidden');
                 } else {
-                    alert("שגיאה מהשרת: " + resData.message);
+                    alert("השרת החזיר הודעה: " + resData.message);
                 }
 
             } catch (error) {
                 console.error("Error:", error);
-                alert("הבקשה נשלחה. בדוק את הדרייב שלך אם הגיליון נוצר (ייתכנו מגבלות תצוגה בדפדפן).");
+                alert("שגיאת רשת מול השרת. פתח F12 ובדוק את לשונית Network.");
             } finally {
                 // החזרת הכפתור למצבו הרגיל
                 submitBtn.disabled = false;
